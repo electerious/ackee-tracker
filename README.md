@@ -76,7 +76,7 @@ It's also possible to customize Ackee using the `data-ackee-opts` attribute.
 
 ### Manually
 
-Include the JS-file at the end of your `body` and start tracking page visits by calling `create` manually.
+Include the JS-file at the end of your `body` and start tracking page visits by calling `create` manually. Build tools can resolve the browser bundle via `ackee-tracker/browser`.
 
 This approach is perfect for sites without a build system. It gives you more control than the automatic solution, but still allows you to use ackee-tracker without a package manager or JS bundler.
 
@@ -90,17 +90,11 @@ This approach is perfect for sites without a build system. It gives you more con
 
 ### Programmatic
 
-Use ackee-tracker as a module and start tracking page visits by calling `create`.
+Import ackee-tracker and call `create` to start tracking page visits.
 
 This approach is perfect if your site uses client-side routing or changes content without reloading the site. It allows you to call Ackee whenever you need.
 
 Example:
-
-```js
-const ackeeTracker = require('ackee-tracker')
-
-ackeeTracker.create('https://ackee.example.com').record('hd11f820-68a1-11e6-8047-79c0c2d9bce0')
-```
 
 ```js
 import * as ackeeTracker from 'ackee-tracker'
