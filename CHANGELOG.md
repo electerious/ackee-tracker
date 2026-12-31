@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Added Node.js 26 to the test workflow
+- Require Node.js 24.15.0 or newer for npm installations and test on Node.js 24.15.0 and 26
+- Updated ESLint to 10.17.0, Prettier to 3.10.3, the shared ESLint configuration to 7.0.1, the shared Prettier configuration to 6.0.0, and globals to 17.15.1
 
 ## [5.1.3] - 2026-04-07
 

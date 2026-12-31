@@ -33,6 +33,8 @@ It's also possible to install ackee-tracker as a module via [npm](https://npmjs.
 npm install ackee-tracker
 ```
 
+Installing via npm requires Node.js 24.15.0 or newer.
+
 ```sh
 yarn add ackee-tracker
 ```

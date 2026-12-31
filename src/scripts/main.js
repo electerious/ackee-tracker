@@ -6,23 +6,15 @@ const noop = () => {}
 /**
  * Validates options and sets defaults for undefined properties.
  *
- * @param {?object} options - User-defined options.
+ * @param {object | null} options - User-defined options.
  * @returns {object} options - Validated options.
  */
 const validate = function (options = {}) {
-  // Create new object to avoid changes by reference
-  const _options = {}
-
-  // Defaults to false
-  _options.detailed = options.detailed === true
-
-  // Defaults to true
-  _options.ignoreLocalhost = options.ignoreLocalhost !== false
-
-  // Defaults to true
-  _options.ignoreOwnVisits = options.ignoreOwnVisits !== false
-
-  return _options
+  return {
+    detailed: options.detailed === true,
+    ignoreLocalhost: options.ignoreLocalhost !== false,
+    ignoreOwnVisits: options.ignoreOwnVisits !== false,
+  }
 }
 
 /**
@@ -32,12 +24,22 @@ const validate = function (options = {}) {
  * @returns {boolean} isLocalhost
  */
 const isLocalhost = function (hostname) {
-  return hostname === '' || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
+  switch (hostname) {
+    case '':
+    case 'localhost':
+    case '127.0.0.1':
+    case '::1': {
+      return true
+    }
+    default: {
+      return false
+    }
+  }
 }
 
 /**
- * Determines if user agent is a bot. Approach is to get most bots, assuming other bots don't run JS.
- * Source: https://stackoverflow.com/questions/20084513/detect-search-crawlers-via-javascript/20084661
+ * Determines if user agent is a bot. Approach is to get most bots, assuming other bots don't run JS. Source:
+ * https://stackoverflow.com/questions/20084513/detect-search-crawlers-via-javascript/20084661
  *
  * @param {string} userAgent - User agent that should be tested.
  * @returns {boolean} isBot
@@ -82,7 +84,7 @@ const siteReferrer = function () {
  * @returns {string} source
  */
 const source = function () {
-  const source = (location.search.split(`source=`)[1] || '').split('&')[0]
+  const source = (location.search.split('source=', 2)[1] || '').split('&', 1)[0]
 
   return source === '' ? undefined : source
 }
@@ -115,9 +117,13 @@ export const attributes = function (detailed = false) {
     browserHeight: window.outerHeight,
   }
 
+  // Only an explicit true opts in to detailed attributes.
+  // eslint-disable-next-line unicorn/no-unnecessary-boolean-comparison
+  const includeDetails = detailed === true
+
   return {
     ...defaultData,
-    ...(detailed === true ? detailedData : {}),
+    ...(includeDetails && detailedData),
   }
 }
 
@@ -222,20 +228,21 @@ const updateActionBody = function (actionId, input) {
  * @returns {string} endpoint - URL to the GraphQL endpoint of the Ackee server.
  */
 const endpoint = function (server) {
+  // Keep the browser bundle compatible with runtimes without String#endsWith.
+  // eslint-disable-next-line unicorn/prefer-string-starts-ends-with
   const hasTrailingSlash = server.slice(-1) === '/'
 
-  return server + (hasTrailingSlash === true ? '' : '/') + 'api'
+  return server + (hasTrailingSlash ? '' : '/') + 'api'
 }
 
 /**
- * Sends a request to a specified URL.
- * Won't catch all errors as some are already logged by the browser.
- * In this case the callback won't fire.
+ * Sends a request to a specified URL. Won't catch all errors as some are already logged by the browser. In this case
+ * the callback won't fire.
  *
  * @param {string} url - URL to the GraphQL endpoint of the Ackee server.
  * @param {object} body - JSON which will be send to the server.
  * @param {object} options - Instance options.
- * @param {?Function} next - The callback that handles the response. Receives the following properties: json.
+ * @param {Function | null} next - The callback that handles the response. Receives the following properties: json.
  */
 const send = function (url, body, options, next) {
   const xhr = new XMLHttpRequest()
@@ -271,8 +278,7 @@ const send = function (url, body, options, next) {
 }
 
 /**
- * Looks for an element with Ackee attributes and executes Ackee with the given attributes.
- * Fails silently.
+ * Looks for an element with Ackee attributes and executes Ackee with the given attributes. Fails silently.
  */
 export const detect = function () {
   const elem = document.querySelector('[data-ackee-domain-id]')
@@ -290,7 +296,7 @@ export const detect = function () {
  * Creates a new instance.
  *
  * @param {string} server - URL of the Ackee server.
- * @param {?object} options - Instance options.
+ * @param {object | null} options - Instance options.
  * @returns {object} instance
  */
 export const create = function (server, options) {
@@ -305,12 +311,12 @@ export const create = function (server, options) {
     updateAction: noop,
   }
 
-  if (options.ignoreLocalhost === true && isLocalhost(location.hostname) === true) {
+  if (options.ignoreLocalhost === true && isLocalhost(location.hostname)) {
     console.warn('Ackee ignores you because you are on localhost')
     return fakeInstance
   }
 
-  if (isBot(navigator.userAgent) === true) {
+  if (isBot(navigator.userAgent)) {
     console.warn('Ackee ignores you because you are a bot')
     return fakeInstance
   }
@@ -318,27 +324,27 @@ export const create = function (server, options) {
   // Creates a new record on the server and updates the record
   // very x seconds to track the duration of the visit. Tries to use
   // the default attributes when there're no custom attributes defined.
-  const _record = (domainId, attrs = attributes(options.detailed), next) => {
+  const _record = (domainId, customAttributes = attributes(options.detailed), next) => {
     // Function to stop updating the record
     let isStopped = false
     const stop = () => {
       isStopped = true
     }
 
-    send(url, createRecordBody(domainId, attrs), options, (json) => {
+    send(url, createRecordBody(domainId, customAttributes), options, (json) => {
       const recordId = json.data.createRecord.payload.id
 
-      if (isFakeId(recordId) === true) {
+      if (isFakeId(recordId)) {
         return console.warn('Ackee ignores you because this is your own site')
       }
 
       const interval = setInterval(() => {
-        if (isStopped === true) {
+        if (isStopped) {
           clearInterval(interval)
           return
         }
 
-        if (isInBackground() === true) return
+        if (isInBackground()) return
 
         send(url, updateRecordBody(recordId), options)
       }, 15000)
@@ -359,18 +365,18 @@ export const create = function (server, options) {
       isStopped = true
     }
 
-    if (isFakeId(recordId) === true) {
+    if (isFakeId(recordId)) {
       console.warn('Ackee ignores you because this is your own site')
       return { stop }
     }
 
     const interval = setInterval(() => {
-      if (isStopped === true) {
+      if (isStopped) {
         clearInterval(interval)
         return
       }
 
-      if (isInBackground() === true) return
+      if (isInBackground()) return
 
       send(url, updateRecordBody(recordId), options)
     }, 15000)
@@ -379,11 +385,11 @@ export const create = function (server, options) {
   }
 
   // Creates a new action on the server
-  const _action = (eventId, attrs, next) => {
-    send(url, createActionBody(eventId, attrs), options, (json) => {
+  const _action = (eventId, customAttributes, next) => {
+    send(url, createActionBody(eventId, customAttributes), options, (json) => {
       const actionId = json.data.createAction.payload.id
 
-      if (isFakeId(actionId) === true) {
+      if (isFakeId(actionId)) {
         return console.warn('Ackee ignores you because this is your own site')
       }
 
@@ -394,12 +400,12 @@ export const create = function (server, options) {
   }
 
   // Updates an action
-  const _updateAction = (actionId, attrs) => {
-    if (isFakeId(actionId) === true) {
+  const _updateAction = (actionId, customAttributes) => {
+    if (isFakeId(actionId)) {
       return console.warn('Ackee ignores you because this is your own site')
     }
 
-    send(url, updateActionBody(actionId, attrs), options)
+    send(url, updateActionBody(actionId, customAttributes), options)
   }
 
   // Return the real instance
@@ -412,6 +418,6 @@ export const create = function (server, options) {
 }
 
 // Only run Ackee automatically when executed in a browser environment
-if (isBrowser === true) {
+if (isBrowser) {
   detect()
 }
