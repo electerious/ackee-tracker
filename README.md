@@ -145,8 +145,8 @@ const instance = ackeeTracker.create('https://ackee.example.com', {
 
 Parameters:
 
-- `server` `{string}` An URL that points to your [Ackee](https://github.com/electerious/Ackee) installation. The `server` property must not end with a slash.
-- `options` `{?object}` An object of [options](#-options).
+- `server` `{string}` URL of your [Ackee](https://github.com/electerious/Ackee) installation, with or without a trailing slash.
+- `options` `{object}` Optional [options](#-options).
 
 Returns:
 
@@ -168,7 +168,7 @@ const attributes = ackeeTracker.attributes(true)
 
 Parameters:
 
-- `detailed` `{boolean}` Include personal data.
+- `detailed` `{boolean}` Include personal data. Defaults to `false`.
 
 Returns:
 
@@ -212,8 +212,8 @@ stop()
 Parameters:
 
 - `domainId` `{string}` Id of the domain.
-- `attributes` `{?object}` Attributes that should be transferred to the server. Will be `ackeeTracker.attributes()` unless specified otherwise.
-- `callback` `{?function(string)}` Function that executes once the record has been created. Receives the id of the new record.
+- `attributes` `{object}` Optional attributes that should be transferred to the server. Will be `ackeeTracker.attributes()` unless specified otherwise.
+- `callback` `{function(string)}` Optional function that executes once the record has been created. Receives the id of the new record.
 
 Returns:
 
@@ -221,7 +221,7 @@ Returns:
 
 ### .updateRecord(recordId)
 
-Updates a record constantly to track the duration of a visit. You usually don't need to call this function, because `.record` calls this function for you. It's however helpful when you want to continue tracking a record after a page reload or after a record has been stopped.
+Updates a record constantly to track the duration of a visit. You usually don't need to call this function, because `.record` automatically updates the visit duration. It's however helpful when you want to continue tracking a record after a page reload or after a record has been stopped.
 
 Updating attributes of an existing record isn't possible.
 
@@ -286,7 +286,8 @@ Parameters:
 - `attributes` `{object}` Attributes that should be transferred to the server.
   - `key` `{string}` Key that will be used to group similar actions in the Ackee UI.
   - `value` `{?number}` Positive float value that is added to all other numerical values of the key.
-- `callback` `{?function(string)}` Function that executes once the action has been created. Receives the id of the new action.
+  - `details` `{string | null}` Optional additional information about the action.
+- `callback` `{function(string)}` Optional function that executes once the action has been created. Receives the id of the new action.
 
 ### .updateAction(actionId, attributes)
 
@@ -297,7 +298,7 @@ Examples:
 ```js
 instance.updateAction('7fe70f50-cb16-4e27-90ab-d6210296a4b7', {
   key: 'Checkout',
-  value: '4.99',
+  value: 4.99,
 })
 ```
 
@@ -314,6 +315,7 @@ Parameters:
 - `attributes` `{object}` Attributes that should be transferred to the server.
   - `key` `{string}` Key that will be used to group similar actions in the Ackee UI.
   - `value` `{?number}` Positive float value that is added to all other numerical values of the key.
+  - `details` `{string | null}` Optional additional information about the action.
 
 ## 🔧 Options
 

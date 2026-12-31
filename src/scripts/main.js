@@ -6,7 +6,7 @@ const noop = () => {}
 /**
  * Validates options and sets defaults for undefined properties.
  *
- * @param {object | null} options - User-defined options.
+ * @param {import('./main.js').TrackerOptions} [options] - User-defined options.
  * @returns {object} options - Validated options.
  */
 const validate = function (options = {}) {
@@ -70,7 +70,7 @@ const isInBackground = function () {
 /**
  * Get the site referrer.
  *
- * @returns {string} siteReferrer
+ * @returns {string | undefined} siteReferrer
  */
 const siteReferrer = function () {
   const siteReferrer = document.referrer
@@ -81,7 +81,7 @@ const siteReferrer = function () {
 /**
  * Get the optional source parameter.
  *
- * @returns {string} source
+ * @returns {string | undefined} source
  */
 const source = function () {
   const source = (location.search.split('source=', 2)[1] || '').split('&', 1)[0]
@@ -92,8 +92,8 @@ const source = function () {
 /**
  * Gathers all platform-, screen- and user-related information.
  *
- * @param {boolean} detailed - Include personal data.
- * @returns {object} attributes - User-related information.
+ * @param {boolean} [detailed] - Include personal data. Defaults to false.
+ * @returns {import('./main.js').RecordAttributes} attributes - User-related information.
  */
 export const attributes = function (detailed = false) {
   const defaultData = {
@@ -118,7 +118,6 @@ export const attributes = function (detailed = false) {
   }
 
   // Only an explicit true opts in to detailed attributes.
-  // eslint-disable-next-line unicorn/no-unnecessary-boolean-comparison
   const includeDetails = detailed === true
 
   return {
@@ -296,8 +295,8 @@ export const detect = function () {
  * Creates a new instance.
  *
  * @param {string} server - URL of the Ackee server.
- * @param {object | null} options - Instance options.
- * @returns {object} instance
+ * @param {import('./main.js').TrackerOptions} [options] - Instance options.
+ * @returns {import('./main.js').Tracker} instance
  */
 export const create = function (server, options) {
   options = validate(options)
