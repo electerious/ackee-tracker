@@ -6,11 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-31
+
 ### Changed
 
-- Exposed the tracker as an ES module at the npm package root and added a separate browser bundle export
-- Updated the CI workflow to actions/checkout 7.0.1 and actions/setup-node 7.2.0
+- The package’s default entry point is now an ES module. To use the standalone browser bundle, import `ackee-tracker/browser`
 - Require Node.js 24.15.0 or newer for npm installations and test on Node.js 24.x and 26.x
+- Updated the CI workflow to actions/checkout 7.0.1 and actions/setup-node 7.2.0
 - Updated ESLint to 10.17.0, Prettier to 3.10.3, the shared ESLint configuration to 7.0.1, the shared Prettier configuration to 6.0.0, and globals to 17.15.1
 
 ## [5.1.3] - 2026-04-07
