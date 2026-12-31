@@ -17,16 +17,23 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/scripts/main.js",
+    ".": {
+      "types": "./src/scripts/main.d.ts",
+      "default": "./src/scripts/main.js"
+    },
     "./browser": "./dist/ackee-tracker.min.js",
     "./dist/ackee-tracker.min.js": "./dist/ackee-tracker.min.js",
-    "./src/scripts/main.js": "./src/scripts/main.js",
+    "./src/scripts/main.js": {
+      "types": "./src/scripts/main.d.ts",
+      "default": "./src/scripts/main.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "src/scripts/main.js",
   "jsdelivr": "dist/ackee-tracker.min.js",
   "unpkg": "dist/ackee-tracker.min.js",
   "module": "src/scripts/main.js",
+  "types": "src/scripts/main.d.ts",
   "files": [
     "dist",
     "src"
@@ -37,7 +44,7 @@
     "eslint": "eslint \"**/*.js\"",
     "format": "npm run eslint -- --fix && npm run prettier -- --write",
     "lint": "npm run eslint && npm run prettier -- --check",
-    "prettier": "prettier \"**/*.{js,json,md,yml,html}\"",
+    "prettier": "prettier \"**/*.{js,ts,json,md,yml,html}\"",
     "test": "npm run lint && node --test"
   },
   "dependencies": {
